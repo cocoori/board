@@ -1,7 +1,10 @@
-import { PrismaClient } from "../app/generated/prisma"
+import "dotenv/config"
+import { PrismaClient } from "@prisma/client"
+import { PrismaNeon } from "@prisma/adapter-neon"
 import bcrypt from "bcryptjs"
 
-const prisma = new PrismaClient()
+const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL! })
+const prisma = new PrismaClient({ adapter })
 
 async function main() {
   const password = await bcrypt.hash("password123", 12)
