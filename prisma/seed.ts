@@ -17,6 +17,27 @@ async function main() {
       name: "Test User",
     },
   })
+
+  const postCount = await prisma.post.count()
+  if (postCount === 0) {
+    await prisma.post.createMany({
+      data: [
+        {
+          title: "Welcome to Cafe Board",
+          content:
+            "This is the first starter post for the test user. Feel free to replace it with your own content.",
+          authorId: user.id,
+        },
+        {
+          title: "Post ideas",
+          content:
+            "Use this board to share updates, questions, and notes with the team.",
+          authorId: user.id,
+        },
+      ],
+    })
+  }
+
   console.log(`Seed complete: ${user.email} / password123`)
 }
 
