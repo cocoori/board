@@ -6,7 +6,7 @@ import { db } from "@/lib/db"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(db),
-  session: { strategy: "database" },
+  session: { strategy: "jwt" },
   providers: [
     Credentials({
       credentials: {
@@ -14,22 +14,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null
+        if (
+          !credentials?.email || typeof credentials.email !== "string" ||
+          !credentials?.password || typeof credentials.password !== "string"
+        ) return null
 
         const user = await db.user.findUnique({
-          where: { email: credentials.email as string },
+          where: { email: credentials.email },
         })
 
         if (!user?.password) return null
 
-        const isValid = await bcrypt.compare(
-          credentials.password as string,
-          user.password
-        )
+        const isValid = await bcrypt.compare(credentials.password, user.password)
 
         if (!isValid) return null
 
-        return user
+        const { password: _pw, ...safeUser } = user
+        return safeUser
       },
     }),
   ],
